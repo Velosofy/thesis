@@ -1,0 +1,33 @@
+services:
+  postgres:
+    container_name: esp-db
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "15432:5432"
+    volumes:
+      - ./db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+  esp:
+    container_name: esp-core
+    image: esp-core:latest
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+    ports:
+        - "1337:8080"
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
